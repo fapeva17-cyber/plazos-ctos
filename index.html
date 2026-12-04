@@ -494,7 +494,7 @@ $('c-reset').addEventListener('click',()=>{cDefault();cRun()});
  cDefault();if(s&&fromISO(s.ini)!==null){$('c-ini').value=s.ini;$('c-a').value=s.a;$('c-m').value=s.m;$('c-d').value=s.d;setSeg('c-t',s.t==='h'?'h':'c');setSeg('c-dir',s.dir===-1?'-1':'1');$('c-r').checked=s.r===true;$('c-c').checked=!!s.c}}
 
 /* ================= HITOS DEL CONTRATO ================= */
-const SAMPLE={ini:'2026-02-02',a:'0',m:'6',d:'0',t:'c',r:false,sample:true,ev:[{k:'s',s:'2026-05-04',md:'d',a:'',m:'',d:'15',e:''},{k:'a',md:'d',a:'',m:'',d:'10',e:''},{k:'p',a:'0',m:'2',d:'0',t:'c'}]};
+const SAMPLE={ini:'',ref:'',a:'',m:'',d:'',t:'c',r:false,sample:false,ev:[]};
 let K=null;try{K=JSON.parse(localStorage.getItem(KEY+'-k3')||'null')}catch(e){}
 if(!K||typeof K!=='object'||!Array.isArray(K.ev)||K.sample)K=JSON.parse(JSON.stringify(SAMPLE));
 const kSave=()=>{try{localStorage.setItem(KEY+'-k3',JSON.stringify(K))}catch(e){}};
@@ -519,7 +519,10 @@ const kForm=()=>{$('k-ini').value=K.ini||'';$('k-ref').value=K.ref||'';$('k-a').
 let kTxt='';
 const kRun=()=>{const out=$('k-out'),ini=fromISO(K.ini),h=K.t==='h';
   document.querySelectorAll('.km').forEach(e=>e.hidden=h);kSave();
-  if(ini===null){out.innerHTML='<p class="lbl">Terminación vigente</p><div class="err">Escriba la fecha de inicio del contrato.</div>';dockTxt.contrato=null;dock('contrato');kTxt='';return}
+  const blank=t=>{out.innerHTML='<p class="lbl">Terminación vigente</p><p class="long" style="color:var(--mut)">'+t+'</p>';dockTxt.contrato=null;dock('contrato');kTxt=''};
+  if(!K.ini)return blank('Escriba la fecha del acta de inicio y el plazo inicial para ver la terminación.');
+  if(ini===null){out.innerHTML='<p class="lbl">Terminación vigente</p><div class="err">La fecha de inicio no es válida.</div>';dockTxt.contrato=null;dock('contrato');kTxt='';return}
+  if(!String(K.a||'').trim()&&!String(K.m||'').trim()&&!String(K.d||'').trim())return blank('Ahora escriba el plazo inicial (años, meses o días).');
   const q0=h?{a:0,m:0,d:num(K.d),t:'h'}:{a:num(K.a),m:num(K.m),d:num(K.d),t:'c'};
   const R0=calc(ini,q0,{r:K.r===true,dir:1});
   if(R0.err){out.innerHTML='<p class="lbl">Terminación vigente</p><div class="err">Plazo inicial: '+esc(R0.err)+'</div>';dockTxt.contrato=null;dock('contrato');kTxt='';return}

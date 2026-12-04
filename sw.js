@@ -1,6 +1,6 @@
 /* Cálculo Plazos Ctos. v2.0 — funcionamiento sin internet.
    Al publicar una versión nueva, cambie VERSION para que los teléfonos la descarguen. */
-const VERSION = 'cpc-2.0.0';
+const VERSION = 'cpc-2.0.1';
 const APP = ['./', './index.html', './manifest.webmanifest', './lib/jspdf.umd.min.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'];
 

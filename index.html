@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Fabián O. Pérez V.">
+<meta name="theme-color" content="#1d2bd8">
+<meta name="description" content="Cálculo de plazos contractuales en Colombia. Creada por Fabián O. Pérez V.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plazos Ctos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Cálculo Plazos Ctos.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231d2bd8'/%3E%3Cpath d='M26 34 22 14 40 28ZM74 34 78 14 60 28Z' fill='%236b4220'/%3E%3Cellipse cx='50' cy='60' rx='32' ry='34' fill='%238a5a2b'/%3E%3Ccircle cx='37' cy='50' r='12' fill='%23fff' stroke='%2314110f' stroke-width='4'/%3E%3Ccircle cx='63' cy='50' r='12' fill='%23fff' stroke='%2314110f' stroke-width='4'/%3E%3Ccircle cx='38' cy='51' r='5' fill='%2314110f'/%3E%3Ccircle cx='62' cy='51' r='5' fill='%2314110f'/%3E%3Cpath d='M45 62h10l-5 8z' fill='%23f2a516'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: herramienta jurídica de bolsillo, sobria y exacta
+   IDEA la tabla de tiempos del expediente contractual, convertida en calendario vivo
+   PICTURE la fecha resultante en grande + calendario mensual con días contados, festivos y vencimiento
+   COLOUR blanco, tinta casi negra, ultramar #1d2bd8 dominante, rojo sello #c2261d para no hábiles
+   TYPE Spectral (títulos, fecha resultado) + Inter (todo lo demás)
+   LAYOUT laptop: datos a la izquierda, resultado y calendario a la derecha; teléfono: datos, resultado, barra fija abajo */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mut:light-dark(#5b5a66,#a3a2b4);--line:light-dark(#dcdce3,#2a2b3d);--soft:light-dark(#f3f4fb,#161828);--blue:light-dark(#1d2bd8,#8f9bff);--blueink:light-dark(#ffffff,#0d0e18);--bsoft:light-dark(#e3e6ff,#232857);--red:light-dark(#c2261d,#ff8a80);--rsoft:light-dark(#fde8e6,#3a1b1d);--amber:light-dark(#8a5a00,#f2c46d);--asoft:light-dark(#fff3d6,#33280f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Spectral,Georgia,serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+.top{background:var(--blue);color:var(--blueink);padding:22px max(4vw,16px) 0}
+.top h1{font-size:clamp(28px,5vw,44px);font-weight:600;text-wrap:balance}
+.top p{margin:6px 0 0;opacity:.9;font-size:14px}
+.brand{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.inst{margin-left:auto;min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:#fff;color:#1d2bd8;font-weight:600;cursor:pointer}
+.inst[hidden]{display:none}
+.top{padding-top:max(22px,env(safe-area-inset-top,0px))}
+.owl{flex:none;width:clamp(64px,10vw,92px);height:auto;aspect-ratio:100/110;filter:drop-shadow(0 2px 0 rgba(0,0,0,.15))}
+.seal .owl{width:84px;float:right;margin:0 0 8px 12px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:16px;scrollbar-width:none}
+nav a{flex:none;color:inherit;text-decoration:none;padding:12px 14px;font-weight:500;font-size:15px;border-radius:10px 10px 0 0;opacity:.85}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 96px}
+section[hidden]{display:none}
+.grid{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.stick{position:sticky;top:16px;align-self:start}}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel h2{font-size:24px;margin-bottom:12px}
+h3{font-size:19px;margin:18px 0 8px}
+label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px}
+input,select,button{font:inherit;font-size:16px}
+input[type=date],input[type=number],input[type=text],select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,nav a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(7em,1fr))}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;font-weight:500;cursor:pointer}
+.chk input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--blue);flex:none}
+.chk small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.seg button{flex:1;min-height:44px;border:0;background:none;color:var(--ink);cursor:pointer;padding:6px 8px}
+.seg button[aria-pressed=true]{background:var(--blue);color:var(--blueink);font-weight:600}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--blue);background:var(--blue);color:var(--blueink);font-weight:600;cursor:pointer}
+.btn.ghost{background:none;color:var(--blue)}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hoy{border:0;background:none;color:var(--blue);font-size:14px;font-weight:600;cursor:pointer;padding:0;margin-left:6px}
+.res{border-top:4px solid var(--blue);padding-top:14px}
+.lbl{font-size:14px;color:var(--mut);margin:0}
+.big{font-size:clamp(40px,8vw,64px);font-weight:600;color:var(--blue);white-space:nowrap}
+.long{font-size:18px;margin:4px 0 0}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.warn{background:var(--asoft);color:var(--amber);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+.err{background:var(--rsoft);color:var(--red);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+.figs{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));margin-top:16px}
+.figs div{border-left:3px solid var(--blue);padding:2px 0 2px 10px}
+.figs b{display:block;font-size:22px;font-family:Spectral,Georgia,serif;white-space:nowrap}
+.figs span{font-size:13px;color:var(--mut)}
+.cals{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));margin-top:18px}
+.cal h4{margin:0 0 6px;font-size:15px;text-transform:capitalize}
+.cal .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal .g i{font-style:normal;font-size:12px;color:var(--mut);text-align:center}
+.cal .g span{aspect-ratio:1;display:grid;place-items:center;font-size:14px;border-radius:8px;position:relative;font-variant-numeric:tabular-nums}
+.cal .nh{color:var(--red)}
+.cal .fe{background:var(--rsoft)}
+.cal .in{background:var(--bsoft)}
+.cal .in.nh{background:color-mix(in srgb,var(--bsoft) 45%,var(--rsoft))}
+.cal .a,.cal .b{background:var(--blue);color:var(--blueink);font-weight:700}
+.cal .t{outline:2px solid var(--ink);outline-offset:-2px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:10px}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.ev{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.ev header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ev header b{flex:1;font-size:16px}
+.ev .tag{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--bsoft);color:var(--blue)}
+.ev .tag.s{background:var(--asoft);color:var(--amber)}
+.ev .x{min-width:36px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);cursor:pointer}
+.ev .out{font-size:14px;color:var(--mut);margin-top:8px}
+.bar{position:relative;height:30px;border-radius:8px;background:var(--blue);margin:22px 0 6px;overflow:hidden}
+.bar .ext{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--blue) 55%,var(--bg))}
+.bar .sus{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,var(--amber) 0 4px,var(--asoft) 4px 8px)}
+.bar .tk{position:absolute;top:0;bottom:0;width:2px;background:var(--bg)}
+.bar .now{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--red)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);gap:8px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.x2{border:0;background:none;color:var(--red);cursor:pointer;font-size:14px;font-weight:600;min-height:36px}
+.fine{font-size:13px;line-height:1.45;color:var(--mut);margin-top:14px}
+.fine p{margin:0 0 8px}
+.fine ul{margin:0 0 8px;padding-left:18px}
+.fine li{margin-bottom:4px}
+.fine b{color:var(--ink);font-weight:600}
+.fine a{color:var(--blue)}
+.norma{border:1px solid var(--line);border-radius:12px;margin:16px 0;padding:0 14px}
+.norma summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;color:var(--blue)}
+.norma[open] summary{border-bottom:1px solid var(--line);margin-bottom:4px}
+.pdfb{display:none}
+body.dl .pdfb{display:inline-block}
+.dock{display:none}
+@media(max-width:899px){.dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--blue);color:var(--blueink);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}.dock b{font-family:Spectral,Georgia,serif;font-size:22px;white-space:nowrap}.dock[hidden]{display:none}}
+.who{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.who{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
+.seal{border:2px solid var(--blue);border-radius:14px;padding:22px}
+.seal h2{font-size:32px;color:var(--blue)}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hist b{font-family:Spectral,Georgia,serif;font-size:22px;color:var(--blue)}
+foot,footer{display:block;text-align:center;font-size:13px;color:var(--mut);padding:18px 16px 110px;border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}}
+@media(prefers-reduced-motion:no-preference){.big{transition:color .2s}.flash{animation:fl .5s ease}@keyframes fl{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="owl" viewBox="0 0 100 110">
+    <ellipse cx="50" cy="105" rx="30" ry="4" fill="#000" opacity=".18"/>
+    <path d="M24 32 18 6 40 22Z" fill="#6b4220"/><path d="M76 32 82 6 60 22Z" fill="#6b4220"/>
+    <path d="M50 14C25 14 15 35 15 58c0 28 16 44 35 44s35-16 35-44C85 35 75 14 50 14Z" fill="#8a5a2b"/>
+    <path d="M50 50c-15 0-22 14-22 28 0 15 11 22 22 22s22-7 22-22c0-14-7-28-22-28Z" fill="#ecd7b4"/>
+    <circle cx="36" cy="42" r="16" fill="#f5e8cf"/><circle cx="64" cy="42" r="16" fill="#f5e8cf"/>
+    <path d="M24 40 15 36M76 40 85 36M47 41q3-5 6 0" fill="none" stroke="#14110f" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="36" cy="42" r="11.5" fill="#fff" stroke="#14110f" stroke-width="3.5"/><circle cx="64" cy="42" r="11.5" fill="#fff" stroke="#14110f" stroke-width="3.5"/>
+    <circle cx="38" cy="43" r="5" fill="#14110f"/><circle cx="62" cy="43" r="5" fill="#14110f"/>
+    <circle cx="39.8" cy="41" r="1.6" fill="#fff"/><circle cx="63.8" cy="41" r="1.6" fill="#fff"/>
+    <path d="M45.5 54h9L50 62Z" fill="#f2a516"/>
+    <rect x="33" y="69" width="34" height="27" rx="3" fill="#fff" stroke="#14110f" stroke-width="1.6"/>
+    <path d="M33 72a3 3 0 0 1 3-3h28a3 3 0 0 1 3 3v5H33Z" fill="#c2261d"/>
+    <g fill="#c9c9d4"><rect x="37" y="81" width="5" height="4"/><rect x="44" y="81" width="5" height="4"/><rect x="51" y="81" width="5" height="4"/><rect x="58" y="81" width="5" height="4"/><rect x="37" y="88" width="5" height="4"/><rect x="44" y="88" width="5" height="4"/><rect x="58" y="88" width="5" height="4"/></g>
+    <rect x="51" y="88" width="5" height="4" fill="#1d2bd8"/>
+    <path d="M15 58c-8 12-6 30 14 36-4-10-2-24 4-32Z" fill="#6b4220"/><path d="M85 58c8 12 6 30-14 36 4-10 2-24-4-32Z" fill="#6b4220"/>
+    <path d="M40 101h6M54 101h6" stroke="#f2a516" stroke-width="4" stroke-linecap="round"/>
+  </symbol></defs></svg>
+  <div class="brand">
+    <svg class="owl" viewBox="0 0 100 110" role="img" aria-label="Búho con gafas"><use href="#owl"/></svg>
+    <div>
+      <h1>Cálculo Plazos Ctos.</h1>
+      <p>Cálculo de plazos contractuales · Colombia · Versión 2.0 · 04/12/2026 · Fabián O. Pérez V.</p>
+    </div>
+    <button class="inst" type="button" id="inst" hidden>Instalar app</button>
+  </div>
+  <nav aria-label="Secciones">
+    <a href="#plazo">Calcular plazo</a>
+    <a href="#contrato">Hitos del contrato</a>
+    <a href="#entre">Días entre fechas</a>
+    <a href="#calendario">Calendario</a>
+    <a href="#info">Información</a>
+  </nav>
+</header>
+
+<main>
+<!-- ============ CALCULAR PLAZO ============ -->
+<section id="v-plazo">
+  <div class="grid">
+    <div class="panel">
+      <h2>Datos del plazo</h2>
+      <label for="c-ini">Fecha de inicio (o de referencia) <button class="hoy" data-hoy="c-ini" type="button">Hoy</button></label>
+      <input type="date" id="c-ini">
+      <label>Contar</label>
+      <div class="seg" id="c-dir" role="group" aria-label="Dirección">
+        <button type="button" data-v="1" aria-pressed="true">Hacia adelante</button>
+        <button type="button" data-v="-1" aria-pressed="false">Hacia atrás</button>
+      </div>
+      <label>Tipo de días</label>
+      <div class="seg" id="c-t" role="group" aria-label="Tipo de días">
+        <button type="button" data-v="c" aria-pressed="true">Calendario</button>
+        <button type="button" data-v="h" aria-pressed="false">Hábiles</button>
+      </div>
+      <p class="note" style="margin-top:6px">Días hábiles según el calendario vigente de Colombia: excluye sábados, domingos y festivos nacionales.</p>
+      <div class="row" style="margin-top:4px">
+        <div class="cm"><label for="c-a">Años</label><input type="number" id="c-a" min="0" step="1" inputmode="numeric" value="0"></div>
+        <div class="cm"><label for="c-m">Meses</label><input type="number" id="c-m" min="0" step="1" inputmode="numeric" value="0"></div>
+        <div><label for="c-d" id="c-dl">Días</label><input type="number" id="c-d" min="0" step="1" inputmode="numeric" value="15"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="c-r"><span>Restar un día<small>Desmarcado (regla general, C. Co. art. 829): se cuenta desde el día siguiente. Márquelo si el día de inicio cuenta como día 1.</small></span></label>
+      <label class="chk" id="c-cw"><input type="checkbox" id="c-c"><span>Si vence en día no hábil, correr al siguiente hábil<small>Regla de la Ley 4 de 1913, art. 62, para plazos de meses y años. Hacia atrás se corre al hábil anterior.</small></span></label>
+    </div>
+    <div class="stick">
+      <div class="res" id="c-out" aria-live="polite"></div>
+      <div class="cals" id="c-cal"></div>
+      <div class="leg"><span><i style="background:var(--blue)"></i>Inicio y vencimiento</span><span><i style="background:var(--bsoft)"></i>Días del plazo</span><span><i style="background:var(--rsoft)"></i>Festivo</span><span style="color:var(--red)">Rojo: día no hábil</span></div>
+      <div class="btns"><button class="btn" type="button" id="c-copy">Copiar resultado</button><button class="btn ghost pdfb" type="button" id="c-pdf">Descargar PDF</button><button class="btn ghost" type="button" id="c-reset">Reiniciar</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HITOS DEL CONTRATO ============ -->
+<section id="v-contrato" hidden>
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <h2>Contrato</h2>
+        <p class="note" style="margin-top:0" id="k-sample">Datos de ejemplo: cámbielos por los de su contrato o pulse Limpiar.</p>
+        <label for="k-ref">Contrato No. / objeto (opcional, sale en el informe)</label>
+        <input type="text" id="k-ref" maxlength="160" placeholder="Ej.: Contrato 045 de 2026 - Obra vía urbana">
+        <label for="k-ini">Fecha de inicio (acta de inicio) <button class="hoy" data-hoy="k-ini" type="button">Hoy</button></label>
+        <input type="date" id="k-ini">
+        <label>Plazo inicial · tipo de días</label>
+        <div class="seg" id="k-t" role="group" aria-label="Tipo de días del plazo inicial">
+          <button type="button" data-v="c" aria-pressed="true">Calendario</button>
+          <button type="button" data-v="h" aria-pressed="false">Hábiles</button>
+        </div>
+        <div class="row" style="margin-top:4px">
+          <div class="km"><label for="k-a">Años</label><input type="number" id="k-a" min="0" step="1" inputmode="numeric"></div>
+          <div class="km"><label for="k-m">Meses</label><input type="number" id="k-m" min="0" step="1" inputmode="numeric"></div>
+          <div><label for="k-d">Días</label><input type="number" id="k-d" min="0" step="1" inputmode="numeric"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="k-r"><span>Restar un día<small>Desmarcado (regla general, C. Co. art. 829): el plazo corre desde el día siguiente al acta. Márquelo si el contrato dice que el día del acta cuenta como día 1.</small></span></label>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h2>Modificaciones</h2>
+        <p class="note" style="margin-top:0">Se aplican en el orden de la lista. La prórroga corre desde el día siguiente a la terminación vigente. La suspensión y su ampliación corren la terminación tantos días como dure la pausa; puede indicarlas por duración o por fecha de reinicio.</p>
+        <div id="k-evs"></div>
+        <div class="btns"><button class="btn" type="button" id="k-addp">+ Prórroga</button><button class="btn" type="button" id="k-adds">+ Suspensión</button><button class="btn" type="button" id="k-adda">+ Ampliación de suspensión</button><button class="btn ghost" type="button" id="k-clear">Limpiar</button></div>
+      </div>
+      <div class="fine">
+        <p><b>Cómo se calculan los hitos.</b> <b>Plazo inicial:</b> con “restar un día”, el día del acta de inicio cuenta como día 1. <b>Prórroga:</b> corre desde el día siguiente a la terminación vigente. <b>Suspensión:</b> desde la fecha de suspensión el contrato ya no se ejecuta; los días por ejecutar van de ese día a la terminación vigente y se cumplen a partir del reinicio. <b>Ampliación de suspensión:</b> prolonga la última suspensión desde su fecha de reinicio y suma esos días a la terminación. Una suspensión no puede empezar después de la terminación vigente.</p>
+        <p><b>Ejemplo.</b> El contrato termina el 18 y se suspende el 15 por 3 días (15, 16 y 17): reinicia el 18 y los 4 días pendientes (del 15 al 18) se cumplen del 18 al 21. Si se entiende que el 15 sí se ejecutó y la pausa va del 16 al 18, faltarían 3 días, se reiniciaría el 19 y la terminación sería la misma: el 21. Una suspensión de N días siempre corre la terminación N días.</p>
+        <p>Fundamento en <a href="#info">Información › Normatividad</a>.</p>
+      </div>
+    </div>
+    <div class="stick">
+      <div class="res" id="k-out" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DÍAS ENTRE FECHAS ============ -->
+<section id="v-entre" hidden>
+  <div class="grid">
+    <div class="panel">
+      <h2>Días entre dos fechas</h2>
+      <label for="e-a">Desde <button class="hoy" data-hoy="e-a" type="button">Hoy</button></label>
+      <input type="date" id="e-a">
+      <label for="e-b">Hasta <button class="hoy" data-hoy="e-b" type="button">Hoy</button></label>
+      <input type="date" id="e-b">
+      <label class="chk"><input type="checkbox" id="e-r" checked><span>Contar ambos extremos<small>Incluye el primer y el último día (equivale a “restar un día” al revés).</small></span></label>
+    </div>
+    <div class="stick">
+      <div class="res" id="e-out" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CALENDARIO ============ -->
+<section id="v-calendario" hidden>
+  <div class="grid">
+    <div class="panel">
+      <h2>Calendario vigente</h2>
+      <p class="note" style="margin-top:0">Festivos de Colombia calculados para cualquier año según la Ley 51 de 1983 (traslado al lunes) y la fecha de Pascua. No requiere internet ni actualización anual.</p>
+      <label class="chk"><input type="checkbox" id="s-sab"><span>Contar los sábados como hábiles<small>Por defecto los sábados no son hábiles.</small></span></label>
+      <h3>Días no hábiles adicionales</h3>
+      <p class="note" style="margin-top:0">Para decretos de día cívico, cierres de despacho u otros días que la entidad declare no hábiles. Se guardan en este dispositivo.</p>
+      <div class="row">
+        <div><label for="x-d">Fecha</label><input type="date" id="x-d"></div>
+        <div><label for="x-t">Motivo</label><input type="text" id="x-t" maxlength="80" placeholder="Ej.: Decreto día cívico"></div>
+      </div>
+      <div class="btns"><button class="btn" type="button" id="x-add">Agregar día no hábil</button></div>
+      <div id="x-msg"></div>
+      <div id="x-list"></div>
+    </div>
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost sm" type="button" id="y-prev" aria-label="Año anterior">‹</button>
+        <h2 id="y-t" style="font-size:32px"></h2>
+        <button class="btn ghost sm" type="button" id="y-next" aria-label="Año siguiente">›</button>
+      </div>
+      <div class="figs" id="y-figs"></div>
+      <div class="scroll"><table class="stack" id="y-tab"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INFORMACIÓN ============ -->
+<section id="v-info" hidden>
+  <div class="who">
+    <div class="seal">
+      <svg class="owl" viewBox="0 0 100 110" aria-hidden="true"><use href="#owl"/></svg>
+      <p class="lbl">Cálculo Plazos Ctos. · creada por</p>
+      <h2>Fabián O. Pérez V.</h2>
+      <p style="margin:6px 0 0">Autor y diseñador de la herramienta</p>
+      <div class="figs">
+        <div><b>2.0</b><span>Versión</span></div>
+        <div><b>04/12/2026</b><span>Fecha de versión</span></div>
+      </div>
+      <p class="note">La versión inicial de esta tabla fue creada en Excel en el año 2013 por el mismo autor.</p>
+    </div>
+    <div>
+      <h2 style="font-size:28px">Historia</h2>
+      <ul class="hist">
+        <li><b>2013</b><span>Versión inicial en Excel, creada por Fabián O. Pérez V., para calcular la fecha de terminación de contratos según sus hitos.</span></li>
+        <li><b>2026</b><span>Versión 2.0: aplicación para celular. Días hábiles con el calendario de Colombia, opción de restar un día, cálculo hacia atrás, suspensiones y ampliaciones por duración o por fecha, informe en PDF, días entre fechas y días no hábiles propios.</span></li>
+      </ul>
+      <h3>Reglas de cálculo</h3>
+      <ul>
+        <li><b>Días calendario con “restar un día”:</b> vencimiento = inicio + días − 1. Sin él: inicio + días.</li>
+        <li><b>Meses y años:</b> mismo número de día en el mes de llegada, menos un día si se resta. Si ese día no existe (p. ej. 31 de febrero) se toma el último día del mes.</li>
+        <li><b>Días hábiles:</b> se excluyen domingos, sábados (salvo que se marquen hábiles), festivos y los días no hábiles agregados.</li>
+        <li><b>Prórroga:</b> corre desde el día siguiente a la terminación vigente.</li>
+        <li><b>Suspensión:</b> se indica por duración (años, meses, días) o por fecha de reinicio. Una suspensión de 15 días desde el 04/05 cubre del 04/05 al 18/05 y reinicia el 19/05. Los días suspendidos se suman a la terminación.</li>
+        <li><b>Ampliación de la suspensión:</b> prolonga la última suspensión desde su fecha de reinicio; se calcula la nueva fecha de reinicio y los días adicionales también se suman a la terminación.</li>
+      </ul>
+      <details class="norma" id="normatividad">
+        <summary>Normatividad sobre plazos</summary>
+        <div class="fine">
+          <p><b>Ley 80 de 1993, art. 13.</b> Los contratos estatales se rigen por las normas comerciales y civiles pertinentes, salvo lo que regula expresamente esa ley. Por eso se aplican las reglas de cómputo de plazos del Código de Comercio y del Código Civil.</p>
+          <p><b>Código de Comercio, art. 829.</b></p>
+          <ul>
+            <li><b>Plazo en días (num. 2):</b> no se cuenta el día en que se celebró el negocio, salvo que su naturaleza o la intención de las partes indiquen otra cosa. En la app, la regla general corresponde a desmarcar “restar un día”. Márquelo cuando el contrato diga que el plazo corre desde el acta de inicio, incluido ese día.</li>
+            <li><b>Plazo en meses o años (num. 3):</b> vence el mismo día del mes o año correspondiente. Si ese día no existe, vence el último día del mes o año.</li>
+            <li>El plazo que vence en día feriado se prorroga hasta el día siguiente. El día de vencimiento es hábil hasta las 6:00 p. m.</li>
+            <li><b>Parágrafo 1:</b> los plazos de días que fija la ley son hábiles; los que fijan las partes (convencionales) son comunes, es decir, días calendario.</li>
+          </ul>
+          <p><b>Código Civil, art. 67.</b> Los plazos de días, meses o años son completos y corren hasta la medianoche del último día.</p>
+          <p><b>Ley 4 de 1913 (Código de Régimen Político y Municipal), arts. 59 y 62.</b> Los meses y años se cuentan según el calendario común. En los plazos de días que fijan las leyes y los actos oficiales no se cuentan los feriados ni los de vacancia, salvo que se diga otra cosa. Si un plazo de meses o años termina en día feriado o de vacancia, se extiende hasta el primer día hábil.</p>
+          <p><b>Ley 51 de 1983.</b> Fija los días festivos de Colombia y el traslado de varios de ellos al lunes siguiente. Con ella la app calcula los días hábiles.</p>
+          <p><b>Suspensión y su ampliación.</b> La Ley 80 de 1993 no las regula de forma expresa. Se acuerdan entre las partes en un acta que indica la causa, la fecha de suspensión y la de reinicio, o su duración. Mientras dura la suspensión no corre el plazo de ejecución.</p>
+          <p>Resumen de apoyo, no transcripción oficial. Consulte el texto vigente en el Diario Oficial o en el Sistema Único de Información Normativa (SUIN-Juriscol).</p>
+        </div>
+      </details>
+      <h3>Instalar en el celular</h3>
+      <p class="note" style="margin-top:0"><b>Android (Chrome):</b> toque “Instalar app” arriba, o el menú ⋮ › “Instalar aplicación”. <b>iPhone (Safari):</b> botón Compartir › “Agregar a pantalla de inicio”. Una vez instalada funciona sin internet, también el informe PDF.</p>
+      <p class="note">Herramienta de apoyo. Verifique siempre las cláusulas del contrato y los actos administrativos que declaren días no hábiles.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>Cálculo Plazos Ctos. · Colombia · Versión 2.0 · 04/12/2026 · © 2013–2026 Fabián O. Pérez V.</footer>
+<script src="lib/jspdf.umd.min.js"></script>
+<div class="dock" id="dock" hidden><span id="dock-l"></span><b id="dock-v"></b></div>
+
+<script>
+{
+const DAY=864e5,$=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D=(y,m,d)=>Math.round(Date.UTC(y,m-1,d)/DAY);
+const P=n=>{const t=new Date(n*DAY);return{y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate(),w:t.getUTCDay()}};
+const fromISO=s=>{const r=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!r)return null;const y=+r[1];if(y<1900||y>2200)return null;const n=D(y,+r[2],+r[3]);const p=P(n);return p.m===+r[2]?n:null};
+const toISO=n=>{const p=P(n);return p.y+'-'+pad(p.m)+'-'+pad(p.d)};
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIA=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const fmt=n=>{const p=P(n);return pad(p.d)+'/'+pad(p.m)+'/'+p.y};
+const lng=n=>{const p=P(n);return DIA[p.w]+' '+p.d+' de '+MES[p.m-1]+' de '+p.y};
+const today=()=>{const t=new Date();return D(t.getFullYear(),t.getMonth()+1,t.getDate())};
+const pl=(n,s,p)=>n+' '+(n===1?s:p);
+
+/* ---------- almacenamiento (solo comodidad local) ---------- */
+const KEY='tct-v2';
+let S={sab:false,extra:[]};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+{const s=load();if(s&&typeof s==='object')S=Object.assign(S,s);if(!Array.isArray(S.extra))S.extra=[]}
+
+/* ---------- festivos de Colombia (Ley 51 de 1983) ---------- */
+const easter=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return D(y,mo,da)};
+const monday=n=>n+((8-P(n).w)%7);
+const HC=new Map();
+const hol=y=>{if(HC.has(y))return HC.get(y);const M=new Map(),add=(n,t)=>M.set(n,M.has(n)?M.get(n)+' / '+t:t);
+  [[1,1,'Año Nuevo'],[5,1,'Día del Trabajo'],[7,20,'Día de la Independencia'],[8,7,'Batalla de Boyacá'],[12,8,'Inmaculada Concepción'],[12,25,'Navidad']].forEach(([m,d,t])=>add(D(y,m,d),t));
+  [[1,6,'Reyes Magos'],[3,19,'San José'],[6,29,'San Pedro y San Pablo'],[8,15,'Asunción de la Virgen'],[10,12,'Día de la Raza'],[11,1,'Todos los Santos'],[11,11,'Independencia de Cartagena']].forEach(([m,d,t])=>add(monday(D(y,m,d)),t));
+  const E=easter(y);[[-3,'Jueves Santo'],[-2,'Viernes Santo'],[43,'Ascensión del Señor'],[64,'Corpus Christi'],[71,'Sagrado Corazón']].forEach(([o,t])=>add(E+o,t));
+  HC.set(y,M);return M};
+const fest=n=>hol(P(n).y).get(n)||'';
+let XS=new Map();
+const reX=()=>{XS=new Map();S.extra.forEach(x=>{const n=fromISO(x.d);if(n!==null)XS.set(n,x.t||'Día no hábil')})};reX();
+const why=n=>{const f=fest(n);if(f)return'Festivo: '+f;if(XS.has(n))return'No hábil: '+XS.get(n);const w=P(n).w;if(w===0)return'Domingo';if(w===6&&!S.sab)return'Sábado';return''};
+const hab=n=>!why(n);
+
+/* ---------- motor de cálculo ---------- */
+const addM=(n,k)=>{const p=P(n),t=p.y*12+(p.m-1)+k,y=Math.floor(t/12),m=t-y*12+1,last=P(D(y,m+1,1)-1).d;return D(y,m,Math.min(p.d,last))};
+const num=v=>{const s=String(v).trim();if(s==='')return 0;if(!/^\d+$/.test(s))return NaN;return +s};
+/* q = {a,m,d,t}  o = {r:restar, c:correr, dir} */
+const calc=(start,q,o)=>{const dir=o.dir||1;
+  if([q.a,q.m,q.d].some(x=>isNaN(x)||x<0))return{err:'Use solo números enteros, sin signos ni decimales.'};
+  if(q.t==='h'){if(q.d<1)return{err:'Indique al menos 1 día hábil.'};if(q.d>20000)return{err:'Plazo demasiado largo.'};
+    let cur=o.r?start:start+dir,c=0,g=0;for(;;){if(hab(cur)){c++;if(c===q.d)break}cur+=dir;if(++g>60000)return{err:'No se pudo calcular.'}}
+    return{end:cur}}
+  const M=q.a*12+q.m;if(M+q.d<1)return{err:'Indique un plazo mayor que cero.'};if(M>2400||q.d>200000)return{err:'Plazo demasiado largo.'};
+  let end=addM(start,dir*M)+dir*q.d-dir*(o.r?1:0),moved=null;
+  if(o.c&&!hab(end)){moved=end;let g=0;while(!hab(end)&&g++<400)end+=dir}
+  const y=P(end).y;if(y<1900||y>2200)return{err:'La fecha resultante está fuera del rango 1900–2200.'};
+  return{end,moved}};
+const qtxt=q=>q.t==='h'?pl(q.d,'día hábil','días hábiles'):[q.a?pl(q.a,'año','años'):'',q.m?pl(q.m,'mes','meses'):'',q.d?pl(q.d,'día','días'):''].filter(Boolean).join(' y ');
+const span=(a,b)=>{let k=0;while(addM(a,k+1)-1<=b)k++;const rest=b-(k?addM(a,k)-1:a-1);return{m:k,d:rest}};
+const spanTxt=(a,b)=>{const s=span(a,b);return[s.m?pl(s.m,'mes','meses'):'',s.d||!s.m?pl(s.d,'día','días'):''].filter(Boolean).join(' y ')};
+const countHab=(a,b)=>{let c=0;for(let n=a;n<=b;n++)if(hab(n))c++;return c};
+
+/* ---------- calendario mensual ---------- */
+const month=(y,m,mk)=>{const f=D(y,m,1),last=P(D(y,m+1,1)-1).d,off=(P(f).w+6)%7,T=today();let h='<div class="cal"><h4>'+MES[m-1]+' '+y+'</h4><div class="g">'+['L','M','M','J','V','S','D'].map(x=>'<i>'+x+'</i>').join('')+'<span></span>'.repeat(off);
+  for(let d=1;d<=last;d++){const n=f+d-1,w=why(n),c=[];if(w)c.push('nh');if(fest(n)||XS.has(n))c.push('fe');if(mk.lo!==undefined&&n>mk.lo&&n<mk.hi)c.push('in');if(n===mk.a)c.push('a');if(n===mk.b)c.push('b');if(n===T)c.push('t');
+    h+='<span class="'+c.join(' ')+'" title="'+esc(fmt(n)+(w?' · '+w:''))+'">'+d+'</span>'}
+  return h+'</div></div>'};
+const months=(a,b)=>{const lo=Math.min(a,b),hi=Math.max(a,b),A=P(lo),B=P(hi),n=(B.y-A.y)*12+B.m-A.m;const L=[];if(n<=2){for(let i=0;i<=n;i++){const t=A.y*12+A.m-1+i;L.push([Math.floor(t/12),t%12+1])}}else{L.push([A.y,A.m],[B.y,B.m])}return L};
+
+/* ---------- utilidades de UI ---------- */
+const seg=(id,cb)=>{const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSeg(id,b.dataset.v);cb()})};
+const setSeg=(id,v)=>{$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(v))))};
+const getSeg=id=>{const b=$(id).querySelector('[aria-pressed=true]');return b?b.dataset.v:''};
+const copy=(txt,btn)=>{const done=()=>{const o=btn.textContent;btn.textContent='Copiado ✓';setTimeout(()=>btn.textContent=o,1600)};
+  try{navigator.clipboard.writeText(txt).then(done,()=>fallback(txt,done))}catch(e){fallback(txt,done)}};
+const fallback=(txt,done)=>{const t=document.createElement('textarea');t.value=txt;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()};
+const flash=el=>{el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')};
+let dockTxt={};
+const dock=v=>{const d=dockTxt[v];$('dock').hidden=!d;if(d){$('dock-l').textContent=d[0];$('dock-v').textContent=d[1]}};
+
+/* ================= INFORME PDF ================= */
+let DL=null,cRep=null,kRep=null;
+const pdfOn=()=>document.body.classList.toggle('dl',!!window.jspdf);
+window.addEventListener('load',pdfOn);
+(async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){DL=null}pdfOn()})();
+let OWL=null;
+try{const sym=document.getElementById('owl'),svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110" width="300" height="330">'+sym.innerHTML+'</svg>',im=new Image();
+  im.onload=()=>{try{const c=document.createElement('canvas');c.width=300;c.height=330;const g=c.getContext('2d');g.fillStyle='#1d2bd8';g.fillRect(0,0,300,330);g.drawImage(im,0,0,300,330);OWL=c.toDataURL('image/jpeg',0.9)}catch(e){OWL=null}};
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){OWL=null}
+const cl=s=>String(s).replace(/[—–]/g,'-').replace(/[“”]/g,'"').replace(/[^\x00-\xFF]/g,'');
+const mkPDF=rep=>{const doc=new window.jspdf.jsPDF({unit:'mm',format:'letter'}),W=215.9,M=18,TW=W-2*M;let y;
+  const brk=h=>{if(y+h>256){doc.addPage();y=20}};
+  doc.setFillColor(29,43,216);doc.rect(0,0,W,30,'F');
+  if(OWL){try{doc.addImage(OWL,'JPEG',W-M-22,3,22,24.2)}catch(e){}}doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text(cl(rep.t),M,15);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(cl('Cálculo Plazos Ctos. · Colombia · Versión 2.0'),M,23);
+  y=42;doc.setTextColor(20,17,15);
+  if(rep.ref){doc.setFont('helvetica','bold');doc.setFontSize(12);const L=doc.splitTextToSize(cl(rep.ref),TW);doc.text(L,M,y);y+=L.length*5.5+4}
+  doc.setFontSize(10.5);
+  rep.items.forEach(([k,v],i)=>{const L=doc.splitTextToSize(cl(v),TW-58);brk(L.length*5+3);doc.setFont('helvetica','bold');doc.setTextColor(91,90,102);doc.text(cl(k),M,y);
+    doc.setTextColor(i?20:29,i?17:43,i?15:216);doc.setFont('helvetica',i?'normal':'bold');doc.text(L,M+58,y);y+=L.length*5+3});
+  if(rep.rows){y+=4;brk(16);doc.setDrawColor(220,220,227);doc.setFont('helvetica','bold');doc.setTextColor(91,90,102);doc.text('Hito',M,y);doc.text('Detalle',M+48,y);doc.text('Fecha',W-M,y,{align:'right'});y+=2;doc.line(M,y,W-M,y);y+=5;
+    doc.setTextColor(20,17,15);rep.rows.forEach(r=>{const A=doc.splitTextToSize(cl(r[0]),45),B=doc.splitTextToSize(cl(r[1]),TW-48-26),h=Math.max(A.length,B.length)*5;brk(h+4);
+      doc.setFont('helvetica','bold');doc.text(A,M,y);doc.setFont('helvetica','normal');doc.text(B,M+48,y);doc.text(cl(r[2]),W-M,y,{align:'right'});y+=h;doc.line(M,y-2,W-M,y-2);y+=3})}
+  rep.notes.forEach(n=>{const L=doc.splitTextToSize(cl('Nota: '+n),TW);brk(L.length*5+4);y+=2;doc.setTextColor(138,90,0);doc.text(L,M,y);y+=L.length*5});
+  const N=doc.getNumberOfPages();for(let p=1;p<=N;p++){doc.setPage(p);doc.setDrawColor(29,43,216);doc.setLineWidth(.4);doc.line(M,264,W-M,264);
+    doc.setFontSize(9.5);doc.setTextColor(29,43,216);doc.setFont('helvetica','bold');doc.text(cl('Aplicación creada por Fabián O. Pérez V.'),M,269.5);
+    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(91,90,102);doc.text(cl('Cálculo Plazos Ctos. · Versión 2.0 · Generado el '+fmt(today())+' · Festivos de Colombia (Ley 51 de 1983)'),M,274);doc.text('Pág. '+p+' de '+N,W-M,269.5,{align:'right'})}
+  return doc.output('arraybuffer')};
+const pdfSave=async(rep,btn)=>{const o=btn.dataset.o||(btn.dataset.o=btn.textContent),say=t=>{btn.textContent=t;setTimeout(()=>btn.textContent=o,4000)};
+  if(!rep||!window.jspdf)return say('Sin datos para el PDF');
+  if(!DL){let blob,name=rep.f+'.pdf';try{blob=new Blob([mkPDF(rep)],{type:'application/pdf'})}catch(e){return say('No se pudo generar el PDF')}
+    if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.canShare){try{const f=new File([blob],name,{type:'application/pdf'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return say('Listo ✓')}}catch(e){if(e&&e.name==='AbortError')return say('Cancelado')}}
+    try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return say('Descargado ✓')}catch(e){return say('No se pudo descargar')}}
+  try{await DL.save({filename:rep.f+'.pdf',data:mkPDF(rep)});say('Descargado ✓')}
+  catch(e){const c=e&&e.code;say(c==='declined'?'Descarga cancelada':c==='rate_limited'?'Espere un momento y repita':c==='host_unavailable'?'La app de Claude no guarda archivos: abra el enlace en Chrome o Safari':'No se pudo descargar ('+(c||'error')+')')}};
+
+/* ================= CALCULAR PLAZO ================= */
+let cTxt='';
+const cRead=()=>({ini:fromISO($('c-ini').value),q:{a:num($('c-a').value),m:num($('c-m').value),d:num($('c-d').value),t:getSeg('c-t')},r:$('c-r').checked,c:$('c-c').checked,dir:+getSeg('c-dir')});
+const cRun=()=>{const v=cRead(),out=$('c-out'),h=v.q.t==='h';
+  document.querySelectorAll('.cm').forEach(e=>e.hidden=h);$('c-dl').textContent=h?'Días hábiles':'Días';$('c-cw').hidden=h;
+  try{localStorage.setItem(KEY+'-c3',JSON.stringify({ini:$('c-ini').value,a:$('c-a').value,m:$('c-m').value,d:$('c-d').value,t:v.q.t,r:v.r,c:v.c,dir:v.dir}))}catch(e){}
+  if(v.ini===null){out.innerHTML='<p class="lbl">Resultado</p><div class="err">Escriba una fecha de inicio válida.</div>';$('c-cal').innerHTML='';dockTxt.plazo=null;dock('plazo');cTxt='';return}
+  const R=calc(v.ini,h?{a:0,m:0,d:v.q.d,t:'h'}:v.q,{r:v.r,c:v.c&&!h,dir:v.dir});
+  if(R.err){out.innerHTML='<p class="lbl">Resultado</p><div class="err">'+esc(R.err)+'</div>';$('c-cal').innerHTML='';dockTxt.plazo=null;dock('plazo');cTxt='';return}
+  const q=h?{a:0,m:0,d:v.q.d,t:'h'}:v.q,fw=v.dir===1,lo=Math.min(v.ini,R.end),hi=Math.max(v.ini,R.end),w=why(R.end);
+  let x='<p class="lbl">'+(fw?'Vence el':'Fecha límite')+'</p><div class="big flash">'+fmt(R.end)+'</div><p class="long">'+lng(R.end)+'</p>';
+  x+='<p class="note">'+fmt(v.ini)+(fw?' + ':' − ')+qtxt(q)+(v.r?', restando un día (el día '+fmt(v.ini)+' cuenta como día 1).':', contando desde el día '+(fw?'siguiente':'anterior')+'.')+'</p>';
+  if(R.moved!==null&&R.moved!==undefined)x+='<div class="warn">El cómputo terminaba el '+fmt(R.moved)+' ('+esc(why(R.moved).toLowerCase())+'); se corrió al '+(fw?'siguiente':'anterior')+' día hábil.</div>';
+  else if(w)x+='<div class="warn">Atención: la fecha cae en día no hábil ('+esc(w.toLowerCase())+'). Si la norma o el contrato lo permiten, marque “correr al siguiente hábil”.</div>';
+  x+='<div class="figs"><div><b>'+(hi-lo+1)+'</b><span>días calendario (incluye ambos extremos)</span></div><div><b>'+countHab(lo,hi)+'</b><span>días hábiles en el rango</span></div></div>';
+  out.innerHTML=x;
+  $('c-cal').innerHTML=months(v.ini,R.end).map(([y,m])=>month(y,m,{a:v.ini,b:R.end,lo,hi})).join('');
+  cTxt='Cálculo de plazo\nInicio: '+lng(v.ini)+'\nPlazo: '+qtxt(q)+(fw?' hacia adelante':' hacia atrás')+(v.r?' (restando un día)':'')+'\nResultado: '+lng(R.end)+(R.moved!=null?' (corrido desde '+fmt(R.moved)+')':'')+(w&&R.moved==null?'\nAdvertencia: día no hábil ('+w+')':'')+'\n— Cálculo Plazos Ctos. v2.0 · Fabián O. Pérez V.';
+  cRep={t:'Cálculo de plazo',f:'Plazo_'+toISO(R.end),items:[[fw?'Vence el':'Fecha límite',lng(R.end)],['Fecha de inicio',lng(v.ini)],['Plazo',qtxt(q)+(fw?' hacia adelante':' hacia atrás')],['Restar un día',v.r?'Sí (el día de inicio cuenta como día 1)':'No (se cuenta desde el día '+(fw?'siguiente':'anterior')+')'],['Días calendario del rango',String(hi-lo+1)],['Días hábiles del rango',String(countHab(lo,hi))]],
+    notes:(R.moved!=null?['El cómputo terminaba el '+fmt(R.moved)+' ('+why(R.moved).toLowerCase()+') y se corrió al '+(fw?'siguiente':'anterior')+' día hábil.']:w?['La fecha cae en día no hábil ('+w.toLowerCase()+').']:[])};
+  dockTxt.plazo=[fw?'Vence':'Fecha límite',fmt(R.end)];dock('plazo')};
+['c-ini','c-a','c-m','c-d','c-r','c-c'].forEach(i=>$(i).addEventListener('input',cRun));
+seg('c-t',cRun);seg('c-dir',cRun);
+$('c-copy').addEventListener('click',e=>{if(cTxt)copy(cTxt,e.currentTarget)});
+$('c-pdf').addEventListener('click',e=>pdfSave(cRep,e.currentTarget));
+const cDefault=()=>{$('c-ini').value=toISO(today());$('c-a').value=0;$('c-m').value=0;$('c-d').value=15;setSeg('c-t','c');setSeg('c-dir','1');$('c-r').checked=false;$('c-c').checked=false};
+$('c-reset').addEventListener('click',()=>{cDefault();cRun()});
+{let s=null;try{s=JSON.parse(localStorage.getItem(KEY+'-c3')||'null')}catch(e){}
+ cDefault();if(s&&fromISO(s.ini)!==null){$('c-ini').value=s.ini;$('c-a').value=s.a;$('c-m').value=s.m;$('c-d').value=s.d;setSeg('c-t',s.t==='h'?'h':'c');setSeg('c-dir',s.dir===-1?'-1':'1');$('c-r').checked=s.r===true;$('c-c').checked=!!s.c}}
+
+/* ================= HITOS DEL CONTRATO ================= */
+const SAMPLE={ini:'2026-02-02',a:'0',m:'6',d:'0',t:'c',r:false,sample:true,ev:[{k:'s',s:'2026-05-04',md:'d',a:'',m:'',d:'15',e:''},{k:'a',md:'d',a:'',m:'',d:'10',e:''},{k:'p',a:'0',m:'2',d:'0',t:'c'}]};
+let K=null;try{K=JSON.parse(localStorage.getItem(KEY+'-k3')||'null')}catch(e){}
+if(!K||typeof K!=='object'||!Array.isArray(K.ev)||K.sample)K=JSON.parse(JSON.stringify(SAMPLE));
+const kSave=()=>{try{localStorage.setItem(KEY+'-k3',JSON.stringify(K))}catch(e){}};
+const evHTML=(e,i)=>{const n=K.ev.length,mv='<button class="x" type="button" data-mv="-1" data-i="'+i+'" aria-label="Subir"'+(i?'':' disabled')+'>↑</button><button class="x" type="button" data-mv="1" data-i="'+i+'" aria-label="Bajar"'+(i<n-1?'':' disabled')+'>↓</button><button class="x" type="button" data-del="'+i+'" aria-label="Eliminar">✕</button>';
+  if(e.k==='p'){const h=e.t==='h';return'<div class="ev"><header><span class="tag">Prórroga</span><b>Modificación '+(i+1)+'</b>'+mv+'</header>'+
+    '<div class="seg" style="margin-top:10px" data-seg="'+i+'"><button type="button" data-v="c" aria-pressed="'+!h+'">Calendario</button><button type="button" data-v="h" aria-pressed="'+h+'">Hábiles</button></div>'+
+    '<div class="row" style="margin-top:4px">'+(h?'':'<div><label for="e'+i+'a">Años</label><input type="number" min="0" inputmode="numeric" id="e'+i+'a" data-i="'+i+'" data-f="a" value="'+esc(e.a||'')+'"></div><div><label for="e'+i+'m">Meses</label><input type="number" min="0" inputmode="numeric" id="e'+i+'m" data-i="'+i+'" data-f="m" value="'+esc(e.m||'')+'"></div>')+
+    '<div><label for="e'+i+'d">'+(h?'Días hábiles':'Días')+'</label><input type="number" min="0" inputmode="numeric" id="e'+i+'d" data-i="'+i+'" data-f="d" value="'+esc(e.d||'')+'"></div></div><div class="out" id="eo'+i+'"></div></div>'}
+  const A=e.k==='a',dur=mdOf(e)==='d',inp=(f,l)=>'<div><label for="e'+i+f+'">'+l+'</label><input type="number" min="0" inputmode="numeric" id="e'+i+f+'" data-i="'+i+'" data-f="'+f+'" value="'+esc(e[f]||'')+'"></div>';
+  return'<div class="ev"><header><span class="tag s">'+(A?'Ampliación de suspensión':'Suspensión')+'</span><b>Modificación '+(i+1)+'</b>'+mv+'</header>'+
+    (A?'':'<label for="e'+i+'s">Fecha de suspensión</label><input type="date" id="e'+i+'s" data-i="'+i+'" data-f="s" value="'+esc(e.s||'')+'">')+
+    '<div class="seg" style="margin-top:10px" data-sm="'+i+'"><button type="button" data-v="d" aria-pressed="'+dur+'">Por duración</button><button type="button" data-v="f" aria-pressed="'+!dur+'">Por fecha de reinicio</button></div>'+
+    (dur?'<div class="row" style="margin-top:4px">'+inp('a','Años')+inp('m','Meses')+inp('d','Días')+'</div>'
+        :'<label for="e'+i+'e">'+(A?'Nueva fecha de reinicio':'Fecha de reinicio')+'</label><input type="date" id="e'+i+'e" data-i="'+i+'" data-f="e" value="'+esc(e.e||'')+'">')+
+    '<div class="out" id="eo'+i+'"></div></div>'};
+const mdOf=e=>e.md||(e.e?'f':'d');
+/* fecha de reinicio: desde 'base' (primer día de la pausa) por duración o por fecha */
+const reinicio=(e,base)=>{if(mdOf(e)==='f'){const r=fromISO(e.e);if(r===null)return{err:'Indique la fecha de reinicio.'};if(r<=base)return{err:'El reinicio debe ser posterior al '+fmt(base)+'.'};return{r}}
+  const R=calc(base,{a:num(e.a),m:num(e.m),d:num(e.d),t:'c'},{r:true,dir:1});if(R.err)return{err:'Duración: '+R.err};return{r:R.end+1}};
+const kForm=()=>{$('k-ini').value=K.ini||'';$('k-ref').value=K.ref||'';$('k-a').value=K.a||'';$('k-m').value=K.m||'';$('k-d').value=K.d||'';setSeg('k-t',K.t==='h'?'h':'c');$('k-r').checked=K.r===true;
+  $('k-evs').innerHTML=K.ev.length?K.ev.map(evHTML).join(''):'<p class="note">Sin modificaciones. Agregue prórrogas o suspensiones con los botones.</p>';$('k-sample').hidden=!K.sample};
+let kTxt='';
+const kRun=()=>{const out=$('k-out'),ini=fromISO(K.ini),h=K.t==='h';
+  document.querySelectorAll('.km').forEach(e=>e.hidden=h);kSave();
+  if(ini===null){out.innerHTML='<p class="lbl">Terminación vigente</p><div class="err">Escriba la fecha de inicio del contrato.</div>';dockTxt.contrato=null;dock('contrato');kTxt='';return}
+  const q0=h?{a:0,m:0,d:num(K.d),t:'h'}:{a:num(K.a),m:num(K.m),d:num(K.d),t:'c'};
+  const R0=calc(ini,q0,{r:K.r===true,dir:1});
+  if(R0.err){out.innerHTML='<p class="lbl">Terminación vigente</p><div class="err">Plazo inicial: '+esc(R0.err)+'</div>';dockTxt.contrato=null;dock('contrato');kTxt='';return}
+  let end=R0.end,susp=0,pro=0,lastR=null;const rows=[['Inicio','Acta de inicio',ini,'']],ticks=[],sus=[];
+  rows.push(['Plazo inicial',qtxt(q0)+(K.r===true?' (restando un día)':''),R0.end,'']);ticks.push(R0.end);
+  K.ev.forEach((e,i)=>{const o=$('eo'+i);let msg='';
+    if(e.k==='p'){const hh=e.t==='h',q=hh?{a:0,m:0,d:num(e.d),t:'h'}:{a:num(e.a),m:num(e.m),d:num(e.d),t:'c'};const R=calc(end+1,q,{r:true,dir:1});
+      if(R.err)msg='<span style="color:var(--red)">'+esc(R.err)+' No se aplicó.</span>';
+      else{pro+=R.end-end;msg='Corre del '+fmt(end+1)+' al '+fmt(R.end)+'. Nueva terminación: <b>'+fmt(R.end)+'</b>';rows.push(['Prórroga '+(i+1),qtxt(q)+' desde el '+fmt(end+1),R.end,'']);end=R.end;ticks.push(end)}}
+    else if(e.k==='s'){const s=fromISO(e.s),bad=t=>'<span style="color:var(--red)">'+t+' No se aplicó.</span>';
+      if(s===null)msg=bad('Indique la fecha de suspensión.');
+      else if(s<ini)msg=bad('La suspensión no puede ser anterior al inicio ('+fmt(ini)+').');
+      else if(s>end)msg=bad('La suspensión ('+fmt(s)+') es posterior a la terminación vigente ('+fmt(end)+'): el contrato ya había vencido.');
+      else{const R=reinicio(e,s);if(R.err)msg=bad(esc(R.err));else{const r=R.r,dd=r-s,pe=end-s+1;susp+=dd;sus.push([s,r-1]);lastR=r;
+        msg='Reinicia el <b>'+fmt(r)+'</b> ('+DIA[P(r).w]+'). Suspendido '+pl(dd,'día','días')+' ('+fmt(s)+' a '+fmt(r-1)+'). Faltaban '+pl(pe,'día','días')+' por ejecutar ('+fmt(s)+' a '+fmt(end)+', incluido el día de la suspensión, que ya no se ejecuta); se cumplen del '+fmt(r)+' al '+fmt(end+dd)+'. Nueva terminación: <b>'+fmt(end+dd)+'</b>';
+        rows.push(['Suspensión '+(i+1),'Desde '+fmt(s)+(mdOf(e)==='d'?' por '+qtxt({a:num(e.a),m:num(e.m),d:num(e.d),t:'c'}):'')+' · '+pl(dd,'día','días')+' · reinicia '+fmt(r)+' · por ejecutar '+pe,end+dd,'s']);end+=dd;ticks.push(end)}}}
+    else{const bad=t=>'<span style="color:var(--red)">'+t+' No se aplicó.</span>';
+      if(lastR===null)msg=bad('Primero registre una suspensión: la ampliación prolonga la última suspensión.');
+      else{const R=reinicio(e,lastR);if(R.err)msg=bad(esc(R.err));else{const r=R.r,dd=r-lastR;susp+=dd;sus.push([lastR,r-1]);
+        msg='Amplía la pausa del '+fmt(lastR)+' al '+fmt(r-1)+' ('+pl(dd,'día','días')+' más). Nuevo reinicio: <b>'+fmt(r)+'</b> ('+DIA[P(r).w]+'). Nueva terminación: <b>'+fmt(end+dd)+'</b>';
+        rows.push(['Ampliación suspensión '+(i+1),(mdOf(e)==='d'?qtxt({a:num(e.a),m:num(e.m),d:num(e.d),t:'c'})+' · ':'')+pl(dd,'día','días')+' adicionales · nuevo reinicio '+fmt(r),end+dd,'s']);end+=dd;lastR=r;ticks.push(end)}}}
+    if(o)o.innerHTML=msg});
+  const T=today(),tot=end-ini+1,ej=Math.max(0,Math.min(T,end+1)-ini),pct=Math.round(Math.max(0,Math.min(1,(T-ini+1)/tot))*100),w=why(end);
+  const pos=n=>((n-ini)/tot*100).toFixed(3)+'%';
+  let bar='<div class="bar" role="img" aria-label="Línea de tiempo del contrato">'+(end>R0.end?'<div class="ext" style="left:'+pos(R0.end+1)+';right:0"></div>':'')+sus.map(([a,b])=>'<div class="sus" style="left:'+pos(a)+';width:'+((b-a+1)/tot*100).toFixed(3)+'%"></div>').join('')+ticks.slice(0,-1).map(t=>'<div class="tk" style="left:'+pos(t+1)+'"></div>').join('')+(T>=ini&&T<=end?'<div class="now" style="left:'+pos(T)+'" title="Hoy"></div>':'')+'</div><div class="ends"><span>'+fmt(ini)+'</span><span>'+fmt(end)+'</span></div>';
+  let x='<p class="lbl">Terminación vigente</p><div class="big flash">'+fmt(end)+'</div><p class="long">'+lng(end)+'</p>';
+  if(w)x+='<div class="warn">La terminación cae en día no hábil ('+esc(w.toLowerCase())+'). Revise si el contrato prevé correrla al siguiente hábil.</div>';
+  x+=bar+'<div class="leg"><span><i style="background:var(--blue)"></i>Plazo inicial</span><span><i style="background:color-mix(in srgb,var(--blue) 55%,var(--bg))"></i>Prórrogas y traslados</span><span><i style="background:repeating-linear-gradient(45deg,var(--amber) 0 3px,var(--asoft) 3px 6px)"></i>Suspensión</span><span><i style="background:var(--red);width:4px"></i>Hoy</span></div>';
+  x+='<div class="figs"><div><b>'+fmt(R0.end)+'</b><span>Terminación inicial</span></div><div><b>'+tot+'</b><span>días calendario en total ('+spanTxt(ini,end)+')</span></div><div><b>'+pro+'</b><span>días añadidos por prórrogas</span></div><div><b>'+susp+'</b><span>días suspendidos</span></div>'+
+    (T<ini?'<div><b>'+(ini-T)+'</b><span>días para iniciar</span></div>':T>end?'<div><b>Vencido</b><span>hace '+pl(T-end,'día','días')+'</span></div>':'<div><b>'+(end-T)+'</b><span>días restantes desde hoy ('+pct+'% del tiempo transcurrido)</span></div>')+'</div>';
+  x+='<div class="scroll"><table class="stack"><thead><tr><th>Hito</th><th>Detalle</th><th>Fecha / terminación</th></tr></thead><tbody>'+rows.map(r=>'<tr><td data-l="Hito"><b>'+esc(r[0])+'</b></td><td data-l="Detalle">'+esc(r[1])+'</td><td class="n" data-l="Fecha">'+fmt(r[2])+'</td></tr>').join('')+'</tbody></table></div>';
+  x+='<div class="btns"><button class="btn" type="button" id="k-copy">Copiar resumen</button><button class="btn ghost pdfb" type="button" id="k-pdf">Descargar PDF</button></div>';
+  out.innerHTML=x;
+  kRep={t:'Hitos del contrato',f:'Hitos_contrato_'+toISO(end),ref:K.ref||'',items:[['Terminación vigente',lng(end)],['Fecha de inicio',lng(ini)],['Terminación inicial',fmt(R0.end)+' ('+qtxt(q0)+(K.r===true?', restando un día':'')+')'],['Plazo total',tot+' días calendario ('+spanTxt(ini,end)+')'],['Días por prórrogas',String(pro)],['Días suspendidos',String(susp)]],
+    rows:rows.map(r=>[r[0],r[1],fmt(r[2])]),notes:w?['La terminación cae en día no hábil ('+w.toLowerCase()+').']:[]};
+  $('k-pdf').addEventListener('click',e=>pdfSave(kRep,e.currentTarget));
+  kTxt=(K.ref?K.ref+'\n':'')+'Hitos del contrato\n'+rows.map(r=>r[0]+': '+r[1]+(r[1]?' → ':'')+fmt(r[2])).join('\n')+'\nTerminación vigente: '+lng(end)+'\nPlazo total: '+tot+' días calendario ('+spanTxt(ini,end)+'); prórrogas: '+pro+' días; suspensión: '+susp+' días.\n— Cálculo Plazos Ctos. v2.0 · Fabián O. Pérez V.';
+  $('k-copy').addEventListener('click',e=>copy(kTxt,e.currentTarget));
+  dockTxt.contrato=['Terminación vigente',fmt(end)];dock('contrato')};
+const kDirty=()=>{if(K.sample){K.sample=false;$('k-sample').hidden=true}};
+[['k-ini','ini'],['k-ref','ref'],['k-a','a'],['k-m','m'],['k-d','d']].forEach(([id,f])=>$(id).addEventListener('input',()=>{K[f]=$(id).value;kDirty();kRun()}));
+$('k-r').addEventListener('input',()=>{K.r=$('k-r').checked;kDirty();kRun()});
+seg('k-t',()=>{K.t=getSeg('k-t');kDirty();kRun()});
+$('k-evs').addEventListener('input',e=>{const t=e.target;if(t.dataset.i===undefined)return;K.ev[+t.dataset.i][t.dataset.f]=t.value;kDirty();kRun()});
+$('k-evs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.del!==undefined){K.ev.splice(+b.dataset.del,1)}
+  else if(b.dataset.mv!==undefined){const i=+b.dataset.i,j=i+ +b.dataset.mv;if(j<0||j>=K.ev.length)return;[K.ev[i],K.ev[j]]=[K.ev[j],K.ev[i]]}
+  else{const sg=b.closest('[data-seg]'),sm=b.closest('[data-sm]');if(sg)K.ev[+sg.dataset.seg].t=b.dataset.v;else if(sm)K.ev[+sm.dataset.sm].md=b.dataset.v;else return}
+  kDirty();kForm();kRun()});
+$('k-addp').addEventListener('click',()=>{K.ev.push({k:'p',a:'',m:'',d:'',t:'c'});kDirty();kForm();kRun();const n=$('e'+(K.ev.length-1)+'m');if(n)n.focus()});
+$('k-adds').addEventListener('click',()=>{K.ev.push({k:'s',s:'',md:'d',a:'',m:'',d:'',e:''});kDirty();kForm();kRun();const n=$('e'+(K.ev.length-1)+'s');if(n)n.focus()});
+$('k-adda').addEventListener('click',()=>{K.ev.push({k:'a',md:'d',a:'',m:'',d:'',e:''});kDirty();kForm();kRun();const n=$('e'+(K.ev.length-1)+'d');if(n)n.focus()});
+$('k-clear').addEventListener('click',()=>{K={ini:toISO(today()),a:'',m:'',d:'',t:'c',r:false,sample:false,ev:[]};kForm();kRun()});
+
+/* ================= DÍAS ENTRE FECHAS ================= */
+const eRun=()=>{const a=fromISO($('e-a').value),b=fromISO($('e-b').value),inc=$('e-r').checked,out=$('e-out');
+  try{localStorage.setItem(KEY+'-e',JSON.stringify({a:$('e-a').value,b:$('e-b').value,r:inc}))}catch(e){}
+  if(a===null||b===null){out.innerHTML='<div class="err">Escriba las dos fechas.</div>';return}
+  const lo=Math.min(a,b),hi=Math.max(a,b),L=inc?lo:lo+1,cal=Math.max(0,hi-L+1),hb=L<=hi?countHab(L,hi):0,nh=[];
+  for(let n=L;n<=hi&&nh.length<400;n++){const w=why(n);if(w&&w!=='Domingo'&&w!=='Sábado')nh.push([n,w])}
+  let x='<p class="lbl">Días hábiles</p><div class="big flash">'+hb+'</div><p class="long">'+pl(cal,'día calendario','días calendario')+(cal?' · '+spanTxt(L,hi):'')+'</p>';
+  if(a>b)x+='<div class="warn">La fecha “Hasta” es anterior a “Desde”; se calculó el intervalo igual.</div>';
+  x+='<div class="figs"><div><b>'+cal+'</b><span>días calendario</span></div><div><b>'+hb+'</b><span>días hábiles</span></div><div><b>'+(cal-hb)+'</b><span>días no hábiles</span></div><div><b>'+Math.floor(cal/7)+'</b><span>semanas completas</span></div></div>';
+  x+='<p class="note">Cuenta '+(inc?'desde el '+fmt(lo):'desde el día siguiente al '+fmt(lo))+' hasta el '+fmt(hi)+', inclusive.</p>';
+  if(nh.length)x+='<h3>Festivos y días no hábiles en el intervalo</h3><div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Día</th><th>Motivo</th></tr></thead><tbody>'+nh.map(([n,w])=>'<tr><td class="n" data-l="Fecha">'+fmt(n)+'</td><td data-l="Día">'+DIA[P(n).w]+'</td><td data-l="Motivo">'+esc(w)+'</td></tr>').join('')+'</tbody></table></div>';
+  out.innerHTML=x};
+['e-a','e-b','e-r'].forEach(i=>$(i).addEventListener('input',eRun));
+{let s=null;try{s=JSON.parse(localStorage.getItem(KEY+'-e')||'null')}catch(e){}
+ const t=today();$('e-a').value=s&&fromISO(s.a)!==null?s.a:toISO(t);$('e-b').value=s&&fromISO(s.b)!==null?s.b:toISO(addM(t,1));$('e-r').checked=!s||s.r!==false}
+
+/* ================= CALENDARIO ================= */
+let Y=P(today()).y;
+const yRun=()=>{$('y-t').textContent='Festivos '+Y;const M=hol(Y),L=[...M.entries()].sort((a,b)=>a[0]-b[0]);
+  const ex=[...XS.entries()].filter(([n])=>P(n).y===Y);
+  const f=D(Y,1,1),l=D(Y,12,31);
+  $('y-figs').innerHTML='<div><b>'+L.length+'</b><span>festivos</span></div><div><b>'+countHab(f,l)+'</b><span>días hábiles en '+Y+'</span></div><div><b>'+ex.length+'</b><span>no hábiles propios</span></div>';
+  const all=L.map(([n,t])=>[n,t,'Festivo']).concat(ex.map(([n,t])=>[n,t,'Propio'])).sort((a,b)=>a[0]-b[0]);
+  $('y-tab').innerHTML='<thead><tr><th>Fecha</th><th>Día</th><th>Celebración</th></tr></thead><tbody>'+all.map(([n,t,k])=>'<tr><td class="n" data-l="Fecha">'+fmt(n)+'</td><td data-l="Día">'+DIA[P(n).w]+'</td><td data-l="Celebración">'+esc(t)+(k==='Propio'?' <small style="color:var(--mut)">(agregado)</small>':'')+'</td></tr>').join('')+'</tbody>'};
+const xRun=()=>{const L=S.extra.map((x,i)=>[fromISO(x.d),x.t,i]).filter(x=>x[0]!==null).sort((a,b)=>a[0]-b[0]);
+  $('x-list').innerHTML=L.length?'<div class="scroll"><table><tbody>'+L.map(([n,t,i])=>'<tr><td class="n">'+fmt(n)+'</td><td>'+esc(t||'Día no hábil')+'</td><td style="text-align:right"><button class="x2" type="button" data-x="'+i+'">Quitar</button></td></tr>').join('')+'</tbody></table></div>':'<p class="note">No ha agregado días.</p>'};
+const allRun=()=>{reX();yRun();xRun();cRun();kRun();eRun()};
+$('y-prev').addEventListener('click',()=>{if(Y>1900){Y--;yRun()}});
+$('y-next').addEventListener('click',()=>{if(Y<2200){Y++;yRun()}});
+$('s-sab').checked=!!S.sab;
+$('s-sab').addEventListener('input',()=>{S.sab=$('s-sab').checked;save();allRun()});
+$('x-add').addEventListener('click',()=>{const d=$('x-d').value,n=fromISO(d),t=$('x-t').value.trim(),m=$('x-msg');
+  if(n===null){m.innerHTML='<div class="err">Elija una fecha válida.</div>';return}
+  if(S.extra.some(x=>x.d===d)){m.innerHTML='<div class="err">Esa fecha ya está en la lista.</div>';return}
+  const f=fest(n);m.innerHTML=f?'<div class="warn">Esa fecha ya es festivo ('+esc(f)+'); se agregó igual.</div>':'';
+  S.extra.push({d,t:t.slice(0,80)});save();$('x-t').value='';allRun()});
+$('x-list').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;S.extra.splice(+b.dataset.x,1);save();$('x-msg').innerHTML='';allRun()});
+
+/* ================= NAVEGACIÓN ================= */
+document.querySelectorAll('[data-hoy]').forEach(b=>b.addEventListener('click',()=>{const i=$(b.dataset.hoy);i.value=toISO(today());i.dispatchEvent(new Event('input'))}));
+const V=['plazo','contrato','entre','calendario','info'];
+const route=()=>{const h=location.hash.slice(1),v=V.includes(h)?h:'plazo';V.forEach(n=>$('v-'+n).hidden=n!==v);
+  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  dock(v)};
+window.addEventListener('hashchange',route);
+kForm();allRun();route();
+
+/* ================= APP INSTALABLE ================= */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+let instEv=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('inst').hidden=false});
+$('inst').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('inst').hidden=true});
+window.addEventListener('appinstalled',()=>{$('inst').hidden=true});
+}
+</script>
+</body>
+</html>
